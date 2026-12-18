@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_lcta_mixed_glm",
+  "source_file": "LCTA.sas",
+  "source_blob_sha": "f124108a29efcf3f05d2711456dc6948fe209efc",
+  "source_commit": "392491a24ed9cb47c71b585ca23c25ed7b549f16",
+  "notes": "Wide-to-long reshape, Box-Cox, PROC MIXED/GLM, MEANS and CORR from the end of LCTA.sas; PROC IMPORT of the xlsx replaced by a 20-row inline table; the two PROC GLM steps using the RESIDUAL option are left out."
+}

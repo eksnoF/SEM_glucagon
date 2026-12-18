@@ -1,0 +1,295 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* keep the run to listing output only: no ODS graphics image files */
+4          ods graphics off;
+NOTE: ODS Graphics is OFF.
+5          /* LCTA.sas reads glucagon_cross_lagged_LCT.xlsx with PROC IMPORT; this
+6             inline table stands in for the workbook's "out2grps" sheet. */
+7          data lct2grps;
+8          input tuefnr bmi matsuda_isi grp1prb grp2prb group
+9                time01-time05 bz01-bz05 ins01-ins05 ffami01-ffami05
+10               gluk01 gluk02 gluk05;
+11         datalines;
+32         ;
+33         run;
+
+NOTE: The data set WORK.LCT2GRPS has 20 observations and 29 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+34
+35         /*wide to long format*/
+36         data lct2grps;
+37         set lct2grps;
+38         gluk03=.;
+39         gluk04=.;
+40         run;
+
+NOTE: There were 20 observations read from the data set WORK.LCT2GRPS.
+NOTE: The data set WORK.LCT2GRPS has 20 observations and 31 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+41         proc sort data=lct2grps;
+42         by tuefnr;
+43         run;
+NOTE: There were 20 observations read from the data set WORK.LCT2GRPS.
+NOTE: The data set WORK.LCT2GRPS has 20 observations and 31 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+44         data lctg;
+45         set lct2grps;
+46         keep tuefnr bmi matsuda_isi grp1prb grp2prb group;
+47         run;
+
+NOTE: There were 20 observations read from the data set WORK.LCT2GRPS.
+NOTE: The data set WORK.LCTG has 20 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+48         proc transpose data=lct2grps out= longt prefix=time;
+49         by tuefnr;
+50         var time01-time05;
+51         run;
+NOTE: The data set WORK.LONGT has 100 observations and 3 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+52         proc transpose data=lct2grps out= longb prefix=bz;
+53         by tuefnr;
+54         var bz01-bz05;
+55         run;
+NOTE: The data set WORK.LONGB has 100 observations and 3 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+56         proc transpose data=lct2grps out= longi prefix=ins;
+57         by tuefnr;
+58         var ins01-ins05;
+59         run;
+NOTE: The data set WORK.LONGI has 100 observations and 3 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+60         proc transpose data=lct2grps out= longf prefix=ffami;
+61         by tuefnr;
+62         var FFAMI01-FFAMI05;
+63         run;
+NOTE: The data set WORK.LONGF has 100 observations and 3 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+64         proc transpose data=lct2grps out= longg prefix=gluk;
+65         by tuefnr;
+66         var gluk01-gluk05;
+67         run;
+NOTE: The data set WORK.LONGG has 100 observations and 3 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+68         data lct_long;
+69         merge longt /*(rename=(time1=time) drop=_name_)*/ longb longi longf longg lctg;
+70         by tuefnr;
+71         run;
+NOTE: MERGE statement has more than one data set with repeats of BY values.
+
+NOTE: There were 100 observations read from the data set WORK.LONGT.
+NOTE: There were 100 observations read from the data set WORK.LONGB.
+NOTE: There were 100 observations read from the data set WORK.LONGI.
+NOTE: There were 100 observations read from the data set WORK.LONGF.
+NOTE: There were 100 observations read from the data set WORK.LONGG.
+NOTE: There were 20 observations read from the data set WORK.LCTG.
+NOTE: The data set WORK.LCT_LONG has 100 observations and 12 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+72
+73         /*boxcox*/
+74         data lct_long;
+75         set lct_long;
+76         z=0;
+77         run;
+
+NOTE: There were 100 observations read from the data set WORK.LCT_LONG.
+NOTE: The data set WORK.LCT_LONG has 100 observations and 13 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+78         proc transreg data=lct_long maxiter=0 nozeroconstant;
+79         model boxcox(gluk1 ins1 bz1 / parameter=1)=identity (z);
+80         run;
+NOTE: PROCEDURE TRANSREG used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+81         proc transreg data=lct_long maxiter=0 nozeroconstant;
+82         where time1=0;
+83         model boxcox(bmi matsuda_isi / parameter=1)=identity (z);
+84         run;
+NOTE: PROCEDURE TRANSREG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+85         data lct_long;
+86         set lct_long;
+87         log_gluk = log(gluk1);
+88         log_ins = (ins1**0.25 + 1)/0.25;
+89         log_bz = (bz1**-.5 +1)/-0.5;
+90         log_bmi = (bmi**-0.75 + 1) / -0.75;
+91         log_matsuda = log(matsuda_isi);
+92         run;
+
+NOTE: There were 100 observations read from the data set WORK.LCT_LONG.
+NOTE: The data set WORK.LCT_LONG has 100 observations and 18 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+93         /*mixed model between 2groups*/
+94         proc mixed data = lct_long;
+95         class tuefnr time1 group;
+96         model log_gluk = time1|group / residual solution cl;
+97         repeated time1 / sub= tuefnr type=un r;
+98         run;
+NOTE: Convergence criteria met.
+NOTE: PROCEDURE MIXED used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+99         proc mixed data = lct_long;
+100        class tuefnr time1 group;
+101        model log_ins = time1|group / residual solution cl;
+102        repeated time1 / sub= tuefnr type=un r;
+103        run;
+NOTE: Convergence criteria met.
+NOTE: PROCEDURE MIXED used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+104        proc mixed data = lct_long;
+105        class tuefnr time1 group;
+106        model log_bz = time1|group / residual solution cl;
+107        repeated time1 / sub= tuefnr type=un r;
+108        run;
+NOTE: Convergence criteria met.
+NOTE: PROCEDURE MIXED used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+109
+110        proc mixed data= lct_long;
+111        class tuefnr group;
+112        where time1 = 0;
+113        model log_BMI=group / residual solution cl;
+114        run;
+NOTE: PROCEDURE MIXED used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+115        proc mixed data= lct_long;
+116        class tuefnr group;
+117        where time1 = 0;
+118        model log_matsuda=group / residual solution cl;
+119        run;
+NOTE: PROCEDURE MIXED used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+120        /*glm model between 2groups*/
+121        proc glm data = lct_long;
+122        class tuefnr time1 group;
+123        model log_gluk = time1|group /effectsize ;
+124        repeated time1 ;
+125        run;
+126        proc glm data = lct_long;
+NOTE: PROCEDURE GLM used (Total process time):
+      real time           0.16 seconds
+      cpu time            0.16 seconds
+      
+
+127        class tuefnr time1 group;
+128        model log_ins = time1|group / effectsize;
+129        repeated time1 ;
+130        run;
+131        proc glm data = lct_long;
+NOTE: PROCEDURE GLM used (Total process time):
+      real time           0.85 seconds
+      cpu time            0.85 seconds
+      
+
+132        class tuefnr time1 group;
+133        model log_bz = time1|group / effectsize;
+134        repeated time1 ;
+135        run;
+136
+137
+138        proc sort data=lct_long;
+NOTE: PROCEDURE GLM used (Total process time):
+      real time           1.03 seconds
+      cpu time            1.03 seconds
+      
+
+139        by group;
+140        run;
+NOTE: There were 100 observations read from the data set WORK.LCT_LONG.
+NOTE: The data set WORK.LCT_LONG has 100 observations and 18 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+141        proc means data=lct_long;
+142        where time1=0;
+143        class group time1;
+144        by group;
+145        var BMI matsuda_isi gluk1;
+146        run;
+NOTE: There were 20 observations read from the data set WORK.LCT_LONG.
+      WHERE time1=0;
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+147        proc corr data=lct_long;
+148        where time1=0;
+149        by group;
+150        var BMI matsuda_isi gluk1;
+151        run;
+NOTE: PROCEDURE CORR used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-18T16:54:03.422722Z",
+  "_captured_run_id": "r_1b6b0e6663a24dee9b26b84ab19662ac",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.LCT2GRPS has 20 observations and 29 variables.",
+    "NOTE: There were 20 observations read from the data set WORK.LCT2GRPS.",
+    "NOTE: The data set WORK.LCT2GRPS has 20 observations and 31 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

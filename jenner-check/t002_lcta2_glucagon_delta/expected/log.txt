@@ -1,0 +1,97 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* keep the run to listing output only: no ODS graphics image files */
+4          ods graphics off;
+NOTE: ODS Graphics is OFF.
+5          /* LCTA2.sas reads glucagon5_export_Fons.csv with PROC IMPORT; this inline
+6             table stands in for the export's NR and glucagon columns. */
+7          data lct;
+8          input nr gluk0 gluk2 gluk3 gluk4 gluk5;
+9          datalines;
+40         ;
+41         run;
+
+NOTE: The data set WORK.LCT has 30 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+42
+43         data lct;
+44         set lct;
+45         log_gluk0 = log(gluk0);
+46         log_gluk2 = log(gluk2);
+47         log_gluk3 = log(gluk3);
+48         log_gluk4 = log(gluk4);
+49         log_gluk5 = log(gluk5);
+50         dgluk2 = gluk2 - gluk0 + 130;
+51         dgluk3 = gluk3 - gluk0 + 130;
+52         dgluk4 = gluk4 - gluk0 + 130;
+53         dgluk5 = gluk5 - gluk0 + 130;
+54         glukr = gluk5/gluk0;
+55         run;
+
+NOTE: There were 30 observations read from the data set WORK.LCT.
+NOTE: The data set WORK.LCT has 30 observations and 16 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+56         proc univariate data=lct normal;
+57         var dgluk2-dgluk5 glukr;
+58         histogram dgluk2-dgluk5 glukr;
+59         run;
+NOTE: There were 30 observations read from the data set WORK.LCT.
+NOTE: PROCEDURE UNIVARIATE used (Total process time):
+      real time           0.35 seconds
+      cpu time            0.33 seconds
+      
+
+60         data lct;
+61         set lct;
+62         z=0;
+63         run;
+
+NOTE: There were 30 observations read from the data set WORK.LCT.
+NOTE: The data set WORK.LCT has 30 observations and 17 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+64         proc transreg data=lct maxiter=0 nozeroconstant;
+65         model boxcox(dgluk2 dgluk3 dgluk4 dgluk5 / parameter=1)=identity (z);
+66         run;
+NOTE: PROCEDURE TRANSREG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+67         data lct;
+68         set lct;
+69         log_dgluk2 = (dgluk2**1.75 + 1)/1750;
+70         log_dgluk3 = (dgluk3**1.75 + 1)/1750;
+71         log_dgluk4 = (dgluk4**1.75 + 1)/1750;
+72         log_dgluk5 = (dgluk5**1.75 + 1)/1750;
+73         run;
+
+NOTE: There were 30 observations read from the data set WORK.LCT.
+NOTE: The data set WORK.LCT has 30 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+74         proc univariate data=lct normal;
+75         var log_dgluk2-log_dgluk5;
+76         histogram log_dgluk2-log_dgluk5;
+77         run;
+NOTE: There were 30 observations read from the data set WORK.LCT.
+NOTE: PROCEDURE UNIVARIATE used (Total process time):
+      real time           0.25 seconds
+      cpu time            0.25 seconds
+      
+
