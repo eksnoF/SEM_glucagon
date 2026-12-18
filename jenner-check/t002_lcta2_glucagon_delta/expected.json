@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-18T16:54:03.439366Z",
+  "_captured_run_id": "r_0341a9fc08ed43c69d278300012a72ad",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.LCT has 30 observations and 6 variables.",
+    "NOTE: There were 30 observations read from the data set WORK.LCT.",
+    "NOTE: The data set WORK.LCT has 30 observations and 16 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

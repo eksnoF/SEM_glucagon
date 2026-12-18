@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_lcta2_glucagon_delta",
+  "source_file": "LCTA2.sas",
+  "source_blob_sha": "097daf58235f537726ae4efb2d7273c4a43b36fe",
+  "source_commit": "392491a24ed9cb47c71b585ca23c25ed7b549f16",
+  "notes": "Delta-glucagon transforms, PROC UNIVARIATE normality tests and PROC TRANSREG Box-Cox from the start of LCTA2.sas; PROC IMPORT of the csv replaced by a 30-row inline table."
+}
